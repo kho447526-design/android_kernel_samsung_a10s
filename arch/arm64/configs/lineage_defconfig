@@ -4805,7 +4805,8 @@ CONFIG_CABLE_TYPE_NOTIFIER=y
 #
 # KernelSU
 #
-# CONFIG_KSU is not set
+CONFIG_KSU=y
+CONFIG_KSU_MANUAL_HOOK=y
 
 #
 # File systems
@@ -5552,7 +5553,6 @@ CONFIG_CORESIGHT_STM=y
 #
 # Utsname spoof
 #
-CONFIG_UTSNAME_SPOOF=y
 
 #
 # Clang optimizations

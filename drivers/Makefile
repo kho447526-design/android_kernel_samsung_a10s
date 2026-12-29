@@ -196,4 +196,10 @@ obj-$(CONFIG_DRV_SAMSUNG)	+= samsung/
 obj-$(CONFIG_BATTERY_SAMSUNG)   += battery/
 obj-$(CONFIG_SENSORS)	+= sensors/
 obj-$(CONFIG_SEC_EXT)	+= samsung/
-obj-$(CONFIG_KSU)	+= ksu/
+
+# KernelSU-Next (legacy branch, vendored in KernelSU-Next/). It has no .git of its
+# own here, so pass the version its Kbuild would derive from the upstream commit
+# count: the manager app refuses kernels below its minimum version.
+export KSU_VERSION_OVERRIDE := 33337
+export KSU_VERSION_TAG_OVERRIDE := v3.4.0-legacy
+obj-$(CONFIG_KSU)	+= kernelsu/
