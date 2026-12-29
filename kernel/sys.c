@@ -1248,25 +1248,26 @@ static int override_release(char __user *release, size_t len)
 	return ret;
 }
 
-#ifdef CONFIG_UTSNAME_SPOOF
-// commit 25db024
-static uint64_t netbpfload_pid = 0;
-#endif
 SYSCALL_DEFINE1(newuname, struct new_utsname __user *, name)
 {
 	struct new_utsname tmp;
 
 	down_read(&uts_sem);
 	memcpy(&tmp, utsname(), sizeof(tmp));
-#ifdef CONFIG_UTSNAME_SPOOF	
-	if (!strncmp(current->comm, "netbpfload", 10) &&
-		current->pid != netbpfload_pid) {
-			netbpfload_pid = current->pid;
-			strcpy(tmp.release, "6.6.40");
-			pr_debug("fake_uname: %s/%d release=%s\n",
-				current->comm, current->pid, tmp.release);
+	/*
+	 * Android 16 refuses to load its network programs below 5.4. The eBPF
+	 * core here is at the 5.4 level, so tell the loaders and netd so. Only
+	 * for root: apps must keep seeing the real version.
+	 */
+	if (!strncmp(current->comm, "bpfloader", 9) ||
+	    !strncmp(current->comm, "netbpfload", 10) ||
+	    !strncmp(current->comm, "netd", 4)) {
+		if (current_uid().val == 0) {
+			strcpy(tmp.release, "5.4.186");
+			pr_debug("fake uname: %s/%d release=%s\n",
+				 current->comm, current->pid, tmp.release);
+		}
 	}
-#endif /* CONFIG_UTSNAME_SPOOF */	
 	up_read(&uts_sem);
 	if (copy_to_user(name, &tmp, sizeof(tmp)))
 		return -EFAULT;
